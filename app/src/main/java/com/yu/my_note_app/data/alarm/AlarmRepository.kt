@@ -11,7 +11,7 @@ class AlarmRepository(private val dao: AlarmDao) {
     fun observeUpcoming(num: Int = 3): Flow<List<Alarm>> =
         dao.observeUpcomingAlarms(num)
 
-    suspend fun getAlarmById(id: String): Alarm = dao.getAlarmById(id)
+    suspend fun getAlarmById(id: String): Alarm? = dao.getAlarmById(id)
 
     suspend fun insertAlarm(alarm: Alarm): SaveResult = try {
         dao.insert(alarm)

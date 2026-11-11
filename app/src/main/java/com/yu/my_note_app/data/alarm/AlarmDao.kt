@@ -20,7 +20,7 @@ interface AlarmDao {
     fun observeUpcomingAlarms(limit: Int) : Flow<List<Alarm>>
 
     @Query("select * from alarms where id = :id")
-    suspend fun getAlarmById(id: String): Alarm
+    suspend fun getAlarmById(id: String): Alarm?
 
     @Insert
     suspend fun insert(alarm: Alarm)
