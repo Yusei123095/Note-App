@@ -55,21 +55,22 @@ class EditorViewModel(savedStateHandle: SavedStateHandle,
         if (id != null) {
             viewModelScope.launch {
                 _uiState.value = when (route.type) {
-                    EditorType.NOTE -> noteRepo.getNoteById(id).let {
+                    EditorType.NOTE -> noteRepo.getNoteById(id)?.let {
                         EditorUiState.Ready(
                             mode = EditorMode.EditNote(it),
                             selected = EditorType.NOTE,
                             note = NoteForm(title = it.title, content = it.content)
                         )
-                    }
+                    } ?: EditorUiState.Ready()
 
-                    EditorType.ALARM -> alarmRepo.getAlarmById(id).let {
+                    EditorType.ALARM -> alarmRepo.getAlarmById(id)?.let {
                         EditorUiState.Ready(
                             mode = EditorMode.EditAlarm(it),
                             selected = EditorType.ALARM,
                             alarm = AlarmForm(memo = it.memo, triggerAt = it.triggerAt)
                         )
-                    }
+                    } ?: EditorUiState.Ready()
+
                 }
             }
         }
