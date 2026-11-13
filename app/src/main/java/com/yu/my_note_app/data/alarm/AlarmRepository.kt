@@ -22,7 +22,7 @@ class AlarmRepository(private val dao: AlarmDao) {
     }
 
     suspend fun updateAlarm(alarm: Alarm): SaveResult = try {
-        if (dao.update(alarm) > 0) SaveResult.Success else SaveResult.NoteFound
+        if (dao.update(alarm) > 0) SaveResult.Success else SaveResult.NotFound
     } catch (e: SQLiteException){
         Log.e("NoteRepo", "insert failed", e)
         SaveResult.Failure

@@ -17,7 +17,7 @@ class NoteRepository(private val dao: NoteDao){
     }
 
     suspend fun updateNote(note: Note): SaveResult = try{
-        if (dao.update(note) > 0 ) SaveResult.Success else SaveResult.NoteFound
+        if (dao.update(note) > 0 ) SaveResult.Success else SaveResult.NotFound
     } catch (e: SQLiteException){
         SaveResult.Failure
     }
