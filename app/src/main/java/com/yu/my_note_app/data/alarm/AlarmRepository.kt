@@ -34,5 +34,15 @@ class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: Ala
         SaveResult.Failure
     }
 
+    suspend fun deleteAlarm(alarm: Alarm): SaveResult = try {
+        if (dao.delete(alarm) > 0) {
+            alarmScheduler.cancel(alarm)
+            SaveResult.Success
+        } else SaveResult.NotFound
+
+    } catch (e: SQLiteException){
+        SaveResult.Failure
+    }
+
 
 }

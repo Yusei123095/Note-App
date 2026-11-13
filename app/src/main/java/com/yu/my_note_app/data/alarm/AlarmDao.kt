@@ -1,6 +1,7 @@
 package com.yu.my_note_app.data.alarm
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -27,5 +28,8 @@ interface AlarmDao {
 
     @Update
     suspend fun update(alarm: Alarm): Int
+
+    @Delete
+    suspend fun delete(alarm: Alarm): Int
 
 }

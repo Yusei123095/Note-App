@@ -18,7 +18,7 @@ interface NoteDao{
     suspend fun insert(note: Note)
 
     @Insert
-    suspend fun delete(note: Note)
+    suspend fun delete(note: Note) : Int
 
     @Update
     suspend fun update(note: Note): Int

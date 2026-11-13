@@ -21,4 +21,10 @@ class NoteRepository(private val dao: NoteDao){
     } catch (e: SQLiteException){
         SaveResult.Failure
     }
+
+    suspend fun deleteNote(note: Note): SaveResult = try{
+        if (dao.delete(note) > 0 ) SaveResult.Success else SaveResult.NotFound
+    } catch (e: SQLiteException){
+        SaveResult.Failure
+    }
 }
