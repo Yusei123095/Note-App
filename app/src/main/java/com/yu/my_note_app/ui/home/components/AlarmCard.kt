@@ -1,6 +1,7 @@
 package com.yu.my_note_app.ui.home.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,24 +40,33 @@ import com.yu.my_note_app.util.formatTimer
 fun AlarmCard(
     alarm: Alarm,
     modifier: Modifier = Modifier,
-    onClick: (String, EditorType) -> Unit
+    onClick: (String, EditorType) -> Unit,
+    onLongClick: (String, EditorType) -> Unit
 ) {
 
     val onCard = MaterialTheme.colorScheme.onSecondary
 
+    val shape = RoundedCornerShape(24.dp)
+
+    // ElevatedCard の onClick 引数は長押しを受け取れないので、
+    // combinedClickable でタップ（編集）と長押し（削除など）の両方を受け取る
     ElevatedCard(
-        onClick = {onClick(alarm.id, EditorType.ALARM)},
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 140.dp),
-        shape = RoundedCornerShape(24.dp),
+            .heightIn(min = 140.dp)
+            .clip(shape) // 押したときの波紋をカードの角丸に合わせる
+            .combinedClickable(
+                onClick = { onClick(alarm.id, EditorType.ALARM) },
+                onLongClick = { onLongClick(alarm.id, EditorType.ALARM) }
+            ),
+        shape = shape,
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.secondary,
             contentColor = onCard
         ),
+        // pressedElevation はクリック可能版の ElevatedCard でしか効かないので指定しない
         elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 2.dp,
-            pressedElevation = 6.dp
+            defaultElevation = 2.dp
         )
     ) {
         Box(Modifier.fillMaxWidth()) {

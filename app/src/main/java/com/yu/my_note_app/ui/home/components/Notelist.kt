@@ -27,7 +27,8 @@ import com.yu.my_note_app.ui.editor.EditorType
 fun NoteList(modifier: Modifier = Modifier,
              alarms: List<Alarm>,
              notes: List<Note>,
-             onClick: (String, EditorType) -> Unit
+             onClick: (String, EditorType) -> Unit,
+             onLongClick: (String, EditorType) -> Unit
 ){
 
     Column(modifier.fillMaxWidth(),
@@ -41,7 +42,8 @@ fun NoteList(modifier: Modifier = Modifier,
                     AlarmCard(
                         alarm,
                         Modifier.padding(vertical = 10.dp),
-                        onClick = onClick
+                        onClick = onClick,
+                        onLongClick = onLongClick
                         )
                 }
             }
@@ -55,7 +57,8 @@ fun NoteList(modifier: Modifier = Modifier,
                 NoteCard(
                     note = notes[index],
                     Modifier.padding(vertical = 10.dp),
-                    onClick = onClick
+                    onClick = onClick,
+                    onLongClick = onLongClick
                 )
             }
         }

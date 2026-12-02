@@ -2,6 +2,7 @@ package com.yu.my_note_app.ui.home.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,13 +38,22 @@ import com.yu.my_note_app.util.formatCreatedAt
 fun NoteCard(
     note: Note,
     modifier: Modifier = Modifier,
-    onClick: (String, EditorType) -> Unit
+    onClick: (String, EditorType) -> Unit,
+    onLongClick: (String, EditorType) -> Unit
 ) {
+    val shape = RoundedCornerShape(24.dp)
+
+    // Card の onClick 引数は長押しを受け取れないので、
+    // combinedClickable でタップ（編集）と長押し（削除など）の両方を受け取る
     Card(
-        onClick = { onClick(note.id, EditorType.NOTE) },
         modifier = modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+            .fillMaxWidth()
+            .clip(shape) // 押したときの波紋をカードの角丸に合わせる
+            .combinedClickable(
+                onClick = { onClick(note.id, EditorType.NOTE) },
+                onLongClick = { onLongClick(note.id, EditorType.NOTE) }
+            ),
+        shape = shape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
