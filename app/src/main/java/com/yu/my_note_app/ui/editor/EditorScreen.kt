@@ -71,8 +71,7 @@ fun EditorScreen(
 
     ) { innerPadding ->
         Column(modifier = Modifier
-            .padding(innerPadding)
-            .padding(horizontal = 16.dp)) {
+            .padding(innerPadding)) {
             Header(title = headerText, suffixIcon = Icons.Default.Clear, suffixIconOnPush = onBack)
 
             when(val s = state){
@@ -80,7 +79,7 @@ fun EditorScreen(
                 // Tab bar
                 is EditorUiState.Ready -> {
                     if (s.mode is EditorMode.Create)
-                        Row(Modifier.fillMaxWidth(),
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.Center) {
                             // Call Note
                             TypeToggleButton(
@@ -115,7 +114,7 @@ fun EditorScreen(
                     when (s.selected){
                         EditorType.NOTE -> {
                             NoteFormPanel(
-                                modifier = Modifier.padding(vertical = 8.dp),
+                                modifier = Modifier.padding(vertical = 8.dp).padding(horizontal = 16.dp),
                                 note = s.note,
                                 onTitleChange = { title ->
                                     editorViewModel.manageForm(
@@ -132,7 +131,7 @@ fun EditorScreen(
 
                         EditorType.ALARM -> {
                             AlarmFormPanel(
-                                modifier = Modifier.padding(vertical = 8.dp),
+                                modifier = Modifier.padding(vertical = 8.dp).padding(horizontal = 16.dp),
                                 alarmForm = s.alarm,
                                 onMemoChange = { memo ->
                                     editorViewModel.manageForm(
