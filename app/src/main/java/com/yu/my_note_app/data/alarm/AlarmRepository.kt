@@ -6,13 +6,21 @@ import androidx.sqlite.SQLiteException
 import com.yu.my_note_app.data.SaveResult
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * アラームのデータ操作をまとめるクラス。ViewModel や Receiver はここを通して操作する。
+ * DB（AlarmDao）の更新と、システムへの予約（AlarmScheduler）を必ずセットで行うのが役割。
+ */
 class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: AlarmScheduler) {
+    // 全アラームを監視する
     fun observeAll(): Flow<List<Alarm>> = dao.observeAll()
+    // 有効なアラームを早い順に num 件だけ監視する
     fun observeUpcoming(num: Int = 3): Flow<List<Alarm>> =
         dao.observeUpcomingAlarms(num)
 
+    // ID で 1 件取得する。見つからなければ null
     suspend fun getAlarmById(id: String): Alarm? = dao.getAlarmById(id)
 
+    // 新規保存：DB に追加してから、指定時刻に鳴るよう予約する
     suspend fun insertAlarm(alarm: Alarm): SaveResult = try {
         dao.insert(alarm)
         alarmScheduler.schedule(alarm)
@@ -23,6 +31,7 @@ class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: Ala
         SaveResult.Failure
     }
 
+    // 更新：DB を更新できたら予約し直す（同じ ID なので古い予約は上書きされる）
     suspend fun updateAlarm(alarm: Alarm): SaveResult = try {
         if (dao.update(alarm) > 0) {
             alarmScheduler.schedule(alarm)
@@ -34,11 +43,17 @@ class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: Ala
         SaveResult.Failure
     }
 
+    // 無効化：鳴った後に AlarmReceiver から呼ばれる。予約は既に使われているのでキャンセル不要
+    suspend fun turnOffAlarm(id: String) = dao.turnOff(id)
+
+    // 削除：DB から削除できたら、予約もキャンセルする（消したアラームが鳴らないように）
     suspend fun deleteAlarm(alarm: Alarm): SaveResult = try {
         if (dao.delete(alarm) > 0) {
             alarmScheduler.cancel(alarm)
             SaveResult.Success
-        } else SaveResult.NotFound
+        }
+        else SaveResult.NotFound
+
 
     } catch (e: SQLiteException){
         SaveResult.Failure
