@@ -48,10 +48,14 @@ class HomeViewModel(
     // DB が変わるたびに新しい状態が流れてくるので、画面は自動で更新される
     // stateIn：画面が見ていない状態が 5 秒続いたら監視を止める（回転中などの短い中断では止めない）
     val homeUiState: StateFlow<HomeUiState> = combine(
-        noteRepo.observeAll(), alarmRepo.observeUpcoming()
+        noteRepo.observeAll(),
+        // 全アラームを受け取る（鳴り終わったものも含む。時刻の早い順）
+        alarmRepo.observeAll()
     ){notes, alarms ->
         HomeUiState(
-            alarms = alarms,
+            // ホームには有効なアラームを早い順に 3 件だけ表示する（全件はアラーム一覧画面で見る）
+            alarms = alarms.filter { it.enable }.take(3),
+            hasAnyAlarm = alarms.isNotEmpty(),
             notes = notes,
         )
     }.stateIn(

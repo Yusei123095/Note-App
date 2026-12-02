@@ -24,6 +24,7 @@ import com.yu.my_note_app.ui.components.Header
 import com.yu.my_note_app.ui.editor.EditorType
 import com.yu.my_note_app.ui.home.components.EmptyNoteList
 import com.yu.my_note_app.ui.home.components.NoteList
+import kotlin.collections.filter
 
 /**
  * ホーム画面。アラームとメモの一覧を表示する。
@@ -32,11 +33,13 @@ import com.yu.my_note_app.ui.home.components.NoteList
  * - カードを長押し → 削除の確認ダイアログ
  * - 右下の + ボタン → 新規作成画面へ
  *
- * @param onEditor 編集画面へ移動する。新規作成のときは id = null
+ * @param onEditor    編集画面へ移動する。新規作成のときは id = null
+ * @param onAlarmList アラーム一覧画面へ移動する
  */
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier,
                onEditor: (id: String?, type: EditorType) -> Unit,
+               onAlarmList: () -> Unit,
               viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ){
     // ViewModel の状態を Compose の State として受け取る。
@@ -65,7 +68,8 @@ fun HomeScreen(modifier: Modifier = Modifier,
         Column(Modifier.padding(innerPadding),) {
             Header()
             // データが 1 件でもあれば一覧、なければ「No notes」の案内を表示する
-            if (homeUiState.alarms.isNotEmpty() || homeUiState.notes.isNotEmpty())
+            // 鳴り終わったアラームだけが残っている場合も一覧を出す（「すべて見る」から一覧画面へ行けるように）
+            if (homeUiState.hasAnyAlarm || homeUiState.notes.isNotEmpty())
                 NoteList(
                     modifier = Modifier
                         .weight(1f)
@@ -75,7 +79,9 @@ fun HomeScreen(modifier: Modifier = Modifier,
                     notes = homeUiState.notes,
                     onClick = onEditor,
                     // 長押しではすぐ削除せず、対象を覚えて確認ダイアログを出す
-                    onLongClick = { id, type -> pendingDelete = id to type }
+                    onLongClick = { id, type -> pendingDelete = id to type },
+                    // 「すべて見る」：アラーム一覧ページへ移動する
+                    onShowAllAlarms = onAlarmList
                 )
             else
                 EmptyNoteList(
