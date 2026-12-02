@@ -1,5 +1,8 @@
 package com.yu.my_note_app.ui.editor.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +20,12 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yu.my_note_app.ui.components.CustomizedPager
@@ -38,6 +46,15 @@ fun TimerInput(timerState: TimerState){
     )
 
     val interactionSource = remember { MutableInteractionSource() }
+
+    // DatePicker と TimePicker は作るのが重いので、表示を 1 フレーム遅らせる。
+    // こうすると Alarm タブを押した瞬間にメモ欄・日時の欄が表示され、操作への反応が速く感じられる。
+    // ピッカーは一番下にあるので、後から表示されても上の欄の位置は動かない
+    var showPickers by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }   // 最初のフレーム（ピッカーなし）が描かれるまで待つ
+        showPickers = true   // 次のフレームでピッカーを作る（2 ページ同時なので高さはそろう）
+    }
 
 
     val timerText = timerState.dateTime?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) ?: ""
@@ -69,9 +86,16 @@ fun TimerInput(timerState: TimerState){
         if (timerState.isPast) Text(modifier = Modifier.padding(horizontal = 3.dp),
             text = "このタイマーは有効ではありません", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error
         )
-        CustomizedPager(
-            pages = timerInputTips
-        )
+        // ピッカーは重いので、メモ欄・日時の欄を先に表示してから、次のフレームで作る。
+        // 急に現れないように、短いフェードインで表示する
+        AnimatedVisibility(
+            visible = showPickers,
+            enter = fadeIn(animationSpec = tween(durationMillis = 250))
+        ) {
+            CustomizedPager(
+                pages = timerInputTips
+            )
+        }
     }
 
 }
