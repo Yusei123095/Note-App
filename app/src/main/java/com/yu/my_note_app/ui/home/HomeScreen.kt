@@ -49,8 +49,7 @@ fun HomeScreen(modifier: Modifier = Modifier,
         },
         floatingActionButtonPosition = FabPosition.End
     ) { innerPadding ->
-        Column(Modifier.padding(innerPadding),
-            ) {
+        Column(Modifier.padding(innerPadding),) {
             Header()
             if (homeUiState.alarms.isNotEmpty() || homeUiState.notes.isNotEmpty())
                 NoteList(
