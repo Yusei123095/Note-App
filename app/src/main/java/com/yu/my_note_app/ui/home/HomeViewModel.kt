@@ -11,6 +11,8 @@ import com.yu.my_note_app.data.alarm.Alarm
 import com.yu.my_note_app.data.alarm.AlarmRepository
 import com.yu.my_note_app.data.note.Note
 import com.yu.my_note_app.data.note.NoteRepository
+import com.yu.my_note_app.ui.editor.EditorType
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +21,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 
-class HomeViewModel(private val noteRepo: NoteRepository, alarmRepo: AlarmRepository): ViewModel(){
+class HomeViewModel(
+    private val noteRepo: NoteRepository,
+    private val alarmRepo: AlarmRepository
+): ViewModel(){
 
     companion object{
         val Factory: ViewModelProvider.Factory = viewModelFactory {
@@ -32,7 +37,6 @@ class HomeViewModel(private val noteRepo: NoteRepository, alarmRepo: AlarmReposi
             }
         }
     }
-
 
     val homeUiState: StateFlow<HomeUiState> = combine(
         noteRepo.observeAll(), alarmRepo.observeUpcoming()
@@ -48,8 +52,25 @@ class HomeViewModel(private val noteRepo: NoteRepository, alarmRepo: AlarmReposi
     )
 
 
-    fun homeEvent(event: HomeContract) {
+    fun homeEvent(event: HomeEvent) {
+        when (event) {
+            is HomeEvent.Delete -> delete(event.id, event.type)
+        }
+    }
 
+    // 表示中のリストから対象を探して削除する。
+    // 削除後は Room の Flow が更新されるので、リストからも自動で消える
+    private fun delete(id: String, type: EditorType) {
+        viewModelScope.launch {
+            val state = homeUiState.value
+            when (type) {
+                EditorType.NOTE ->
+                    state.notes.find { it.id == id }?.let { noteRepo.deleteNote(it) }
+                EditorType.ALARM ->
+                    // deleteAlarm は AlarmManager の予約もキャンセルする
+                    state.alarms.find { it.id == id }?.let { alarmRepo.deleteAlarm(it) }
+            }
+        }
     }
 
 
