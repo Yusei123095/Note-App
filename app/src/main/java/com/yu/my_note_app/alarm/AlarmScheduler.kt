@@ -1,6 +1,7 @@
-package com.yu.my_note_app.data.alarm
+package com.yu.my_note_app.alarm
 
 import android.app.AlarmManager
+import com.yu.my_note_app.data.alarm.Alarm
 import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_IMMUTABLE
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT

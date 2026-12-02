@@ -1,10 +1,11 @@
-package com.yu.my_note_app.data.alarm
+package com.yu.my_note_app.alarm
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.yu.my_note_app.NoteApplication
+import com.yu.my_note_app.notification.showAlarmNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

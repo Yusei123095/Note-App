@@ -4,8 +4,8 @@ import android.app.Application
 import androidx.room.Room
 import com.yu.my_note_app.data.alarm.AlarmRepository
 import com.yu.my_note_app.data.AppDatabase
-import com.yu.my_note_app.data.alarm.AlarmScheduler
-import com.yu.my_note_app.data.alarm.NotificationChannels
+import com.yu.my_note_app.alarm.AlarmScheduler
+import com.yu.my_note_app.notification.NotificationChannels
 import com.yu.my_note_app.data.note.NoteRepository
 
 /**

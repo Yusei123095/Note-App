@@ -27,7 +27,7 @@
         </activity>
 
         <receiver
-            android:name=".data.alarm.AlarmReceiver"
+            android:name=".alarm.AlarmReceiver"
             android:exported="false" />
 
     </application>

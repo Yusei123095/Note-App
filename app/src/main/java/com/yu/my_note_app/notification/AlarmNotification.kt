@@ -1,4 +1,4 @@
-package com.yu.my_note_app.data.alarm
+package com.yu.my_note_app.notification
 
 import android.Manifest
 import android.content.Context
@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.yu.my_note_app.R
+import com.yu.my_note_app.data.alarm.Alarm
 
 /**
  * 通知チャンネルの定義。
