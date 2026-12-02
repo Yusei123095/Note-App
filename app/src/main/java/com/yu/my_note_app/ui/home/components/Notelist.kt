@@ -23,6 +23,10 @@ import com.yu.my_note_app.ui.components.CustomizedPager
 import com.yu.my_note_app.data.note.Note
 import com.yu.my_note_app.ui.editor.EditorType
 
+/**
+ * ホーム画面の一覧。上にアラーム（横スクロールのページャー）、下にメモ（縦スクロールのリスト）を並べる。
+ * onClick / onLongClick は各カードにそのまま渡す。
+ */
 @Composable
 fun NoteList(modifier: Modifier = Modifier,
              alarms: List<Alarm>,
@@ -35,8 +39,10 @@ fun NoteList(modifier: Modifier = Modifier,
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
         ){
+        // アラーム：1 件ずつ横にスワイプして切り替える
         if (alarms.isNotEmpty()) Text("タイマーメモ", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
         CustomizedPager(
+            // 各アラームを「カードを表示する Composable」に変換して渡す
             pages = alarms.map { alarm ->
                 {
                     AlarmCard(
@@ -49,6 +55,7 @@ fun NoteList(modifier: Modifier = Modifier,
             }
         )
 
+        // メモ：縦スクロールのリスト。LazyColumn は画面に見えている分だけ描画する
         if (notes.isNotEmpty()) Text("メモ", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         LazyColumn(
         ) {
@@ -65,6 +72,9 @@ fun NoteList(modifier: Modifier = Modifier,
     }
 }
 
+/**
+ * メモもアラームも 1 件もないときに表示する案内。
+ */
 @Composable
 fun EmptyNoteList(modifier: Modifier = Modifier){
     Column(
@@ -94,6 +104,9 @@ fun EmptyNoteList(modifier: Modifier = Modifier){
     }
 }
 
+/**
+ * 見た目を試すためのデモ用の一覧（現在は中身がコメントアウトされていて、どこからも使われていない）。
+ */
 @Composable
 fun DemoNoteList(modifier: Modifier = Modifier){
     Column(

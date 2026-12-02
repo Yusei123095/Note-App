@@ -55,7 +55,6 @@ fun EditorScreen(
 
     }
 
-
     Scaffold(
         modifier = modifier.fillMaxSize(),
         floatingActionButton = {

@@ -36,6 +36,12 @@ import com.yu.my_note_app.data.alarm.Alarm
 import com.yu.my_note_app.ui.editor.EditorType
 import com.yu.my_note_app.util.formatTimer
 
+/**
+ * ホーム画面のアラーム 1 件分のカード。鳴る時刻とメモを表示する。
+ *
+ * @param onClick     タップされたとき（アラームの id と EditorType.ALARM を渡す）
+ * @param onLongClick 長押しされたとき（同上）
+ */
 @Composable
 fun AlarmCard(
     alarm: Alarm,
@@ -44,6 +50,7 @@ fun AlarmCard(
     onLongClick: (String, EditorType) -> Unit
 ) {
 
+    // カードの上に置く文字・アイコンの色（背景色 secondary に合う色）
     val onCard = MaterialTheme.colorScheme.onSecondary
 
     val shape = RoundedCornerShape(24.dp)
@@ -71,6 +78,7 @@ fun AlarmCard(
     ) {
         Box(Modifier.fillMaxWidth()) {
 
+            // 背景の飾り：右下にはみ出した、傾いた薄いタイマーアイコン
             Icon(
                 imageVector = Icons.Outlined.Timer,
                 contentDescription = null,
@@ -87,6 +95,7 @@ fun AlarmCard(
                     .fillMaxWidth()
                     .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 20.dp)
             ) {
+                // 「● TIMER」のラベル
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
@@ -109,6 +118,7 @@ fun AlarmCard(
 
                 Spacer(Modifier.height(6.dp))
 
+                // 鳴る時刻。"tnum" で数字の幅をそろえ、時刻が変わっても文字がずれないようにする
                 Text(
                     text =  formatTimer(alarm.triggerAt),
                     style = MaterialTheme.typography.displaySmall.copy(
@@ -121,6 +131,7 @@ fun AlarmCard(
 
                 Spacer(Modifier.height(12.dp))
 
+                // メモ（最大 2 行。右側は背景アイコンと重ならないように空ける）
                 Text(
                     text = alarm.memo,
                     style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),

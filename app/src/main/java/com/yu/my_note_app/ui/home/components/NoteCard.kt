@@ -34,6 +34,12 @@ import com.yu.my_note_app.data.note.Note
 import com.yu.my_note_app.ui.editor.EditorType
 import com.yu.my_note_app.util.formatCreatedAt
 
+/**
+ * ホーム画面のメモ 1 件分のカード。タイトルと作成日時を表示する。
+ *
+ * @param onClick     タップされたとき（メモの id と EditorType.NOTE を渡す）
+ * @param onLongClick 長押しされたとき（同上）
+ */
 @Composable
 fun NoteCard(
     note: Note,
@@ -56,8 +62,10 @@ fun NoteCard(
         shape = shape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
+        // IntrinsicSize.Min：Row の高さを中身に合わせる（左の縦線を fillMaxHeight で伸ばすため）
         Row(Modifier.height(IntrinsicSize.Min)) {
 
+            // 左端のアクセントの縦線
             Box(
                 Modifier
                     .padding(start = 16.dp, top = 20.dp, bottom = 20.dp)
@@ -74,6 +82,7 @@ fun NoteCard(
                     .weight(1f)
                     .padding(start = 14.dp, end = 22.dp, top = 18.dp, bottom = 16.dp)
             ) {
+                // 「NOTE」のラベル
                 Text(
                     text = "NOTE",
                     style = MaterialTheme.typography.labelSmall.copy(
@@ -85,6 +94,7 @@ fun NoteCard(
 
                 Spacer(Modifier.height(8.dp))
 
+                // タイトル（最大 2 行、はみ出したら「…」）
                 Text(
                     text = note.title,
                     style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
@@ -95,6 +105,7 @@ fun NoteCard(
                 Spacer(Modifier.weight(1f, fill = false))
                 Spacer(Modifier.height(14.dp))
 
+                // 時計アイコン＋作成日時
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Outlined.Schedule,
