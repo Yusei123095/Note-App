@@ -12,23 +12,43 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yu.my_note_app.ui.components.DeleteConfirmDialog
 import com.yu.my_note_app.ui.components.Header
 import com.yu.my_note_app.ui.editor.EditorType
 import com.yu.my_note_app.ui.home.components.EmptyNoteList
 import com.yu.my_note_app.ui.home.components.NoteList
 
+/**
+ * ホーム画面。アラームとメモの一覧を表示する。
+ *
+ * - カードをタップ → 編集画面へ
+ * - カードを長押し → 削除の確認ダイアログ
+ * - 右下の + ボタン → 新規作成画面へ
+ *
+ * @param onEditor 編集画面へ移動する。新規作成のときは id = null
+ */
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier,
                onEditor: (id: String?, type: EditorType) -> Unit,
               viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ){
+    // ViewModel の状態を Compose の State として受け取る。
+    // WithLifecycle：アプリがバックグラウンドにある間は受け取りを止める
     val homeUiState by viewModel.homeUiState.collectAsStateWithLifecycle()
 
+    // 削除しようとしている対象（id と種類）。null でないときだけ確認ダイアログを出す
+    // rememberSaveable なので、画面を回転してもダイアログが残る
+    var pendingDelete by rememberSaveable { mutableStateOf<Pair<String, EditorType>?>(null) }
+
     Scaffold(modifier = modifier.fillMaxSize(),
+        // 右下の + ボタン：新規作成（最初はメモの入力画面を開く）
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
@@ -41,9 +61,10 @@ fun HomeScreen(modifier: Modifier = Modifier,
         },
         floatingActionButtonPosition = FabPosition.End
     ) { innerPadding ->
-        Column(Modifier.padding(innerPadding),
-            ) {
+        // innerPadding：Scaffold が確保した余白（ステータスバーなど）。中身が隠れないように付ける
+        Column(Modifier.padding(innerPadding),) {
             Header()
+            // データが 1 件でもあれば一覧、なければ「No notes」の案内を表示する
             if (homeUiState.alarms.isNotEmpty() || homeUiState.notes.isNotEmpty())
                 NoteList(
                     modifier = Modifier
@@ -52,7 +73,9 @@ fun HomeScreen(modifier: Modifier = Modifier,
                         .padding(horizontal = 16.dp),
                     alarms = homeUiState.alarms,
                     notes = homeUiState.notes,
-                    onClick = onEditor
+                    onClick = onEditor,
+                    // 長押しではすぐ削除せず、対象を覚えて確認ダイアログを出す
+                    onLongClick = { id, type -> pendingDelete = id to type }
                 )
             else
                 EmptyNoteList(
@@ -64,7 +87,19 @@ fun HomeScreen(modifier: Modifier = Modifier,
 
     }
 
-
+    // 削除の確認ダイアログ。pendingDelete に値があるときだけ表示する
+    pendingDelete?.let { (id, type) ->
+        DeleteConfirmDialog(
+            title = if (type == EditorType.NOTE) "メモを削除" else "アラームを削除",
+            // 「削除」：ViewModel に削除を依頼して、ダイアログを閉じる
+            onConfirm = {
+                viewModel.homeEvent(HomeEvent.Delete(id, type))
+                pendingDelete = null
+            },
+            // 「キャンセル」・外側のタップ・戻るボタン：閉じるだけ
+            onDismiss = { pendingDelete = null }
+        )
+    }
 
 }
 

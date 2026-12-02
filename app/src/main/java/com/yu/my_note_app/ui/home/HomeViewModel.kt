@@ -11,6 +11,8 @@ import com.yu.my_note_app.data.alarm.Alarm
 import com.yu.my_note_app.data.alarm.AlarmRepository
 import com.yu.my_note_app.data.note.Note
 import com.yu.my_note_app.data.note.NoteRepository
+import com.yu.my_note_app.ui.editor.EditorType
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +21,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 
-class HomeViewModel(private val noteRepo: NoteRepository, alarmRepo: AlarmRepository): ViewModel(){
+/**
+ * ホーム画面の状態とロジックを持つ ViewModel。
+ * 画面の回転などで HomeScreen が作り直されても、ViewModel は残り続ける。
+ */
+class HomeViewModel(
+    private val noteRepo: NoteRepository,
+    private val alarmRepo: AlarmRepository
+): ViewModel(){
 
+    // ViewModel はコンストラクタに引数があると自動では作れないので、作り方（Factory）を定義する。
+    // Repository は NoteApplication が持っているものを使う
     companion object{
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -33,7 +44,9 @@ class HomeViewModel(private val noteRepo: NoteRepository, alarmRepo: AlarmReposi
         }
     }
 
-
+    // メモとアラームの 2 つの Flow を combine で 1 つの HomeUiState にまとめる。
+    // DB が変わるたびに新しい状態が流れてくるので、画面は自動で更新される
+    // stateIn：画面が見ていない状態が 5 秒続いたら監視を止める（回転中などの短い中断では止めない）
     val homeUiState: StateFlow<HomeUiState> = combine(
         noteRepo.observeAll(), alarmRepo.observeUpcoming()
     ){notes, alarms ->
@@ -48,8 +61,26 @@ class HomeViewModel(private val noteRepo: NoteRepository, alarmRepo: AlarmReposi
     )
 
 
-    fun homeEvent(event: HomeContract) {
+    // 画面からのイベントの入口。イベントの種類ごとに処理を振り分ける
+    fun homeEvent(event: HomeEvent) {
+        when (event) {
+            is HomeEvent.Delete -> delete(event.id, event.type)
+        }
+    }
 
+    // 表示中のリストから対象を探して削除する。
+    // 削除後は Room の Flow が更新されるので、リストからも自動で消える
+    private fun delete(id: String, type: EditorType) {
+        viewModelScope.launch {
+            val state = homeUiState.value
+            when (type) {
+                EditorType.NOTE ->
+                    state.notes.find { it.id == id }?.let { noteRepo.deleteNote(it) }
+                EditorType.ALARM ->
+                    // deleteAlarm は AlarmManager の予約もキャンセルする
+                    state.alarms.find { it.id == id }?.let { alarmRepo.deleteAlarm(it) }
+            }
+        }
     }
 
 
