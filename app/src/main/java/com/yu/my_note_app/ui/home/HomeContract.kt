@@ -11,6 +11,9 @@ import com.yu.my_note_app.ui.editor.EditorType
 data class HomeUiState(
     // 有効なアラーム（時刻の早い順、最大 3 件）。上部のページャーに表示する
     val alarms: List<Alarm> = listOf(),
+    // アラームが 1 件でもあるか（鳴り終わったものも含む）。
+    // 有効なアラームが 0 件でも、一覧画面へ行けるように「すべて見る」を出すために使う
+    val hasAnyAlarm: Boolean = false,
     // 全メモ。下のリストに表示する
     val notes: List<Note> = listOf(),
 )
