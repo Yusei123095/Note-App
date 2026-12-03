@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ClearAll
@@ -22,11 +23,14 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.yu.my_note_app.ui.components.CustomizedPager
 import java.time.format.DateTimeFormatter
@@ -61,7 +65,6 @@ fun TimerInput(timerState: TimerState){
 
     val timerText = timerState.dateTime?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) ?: ""
 
-
     Column(Modifier.fillMaxSize()) {
 
         OutlinedTextField(
@@ -92,10 +95,11 @@ fun TimerInput(timerState: TimerState){
         // 急に現れないように、短いフェードインで表示する
         AnimatedVisibility(
             visible = showPickers,
-            enter = fadeIn(animationSpec = tween(durationMillis = 250))
+            enter = fadeIn(animationSpec = tween(durationMillis = 150))
         ) {
             CustomizedPager(
-                pages = timerInputTips
+                pages = timerInputTips,
+                usePreload = true
             )
         }
     }
