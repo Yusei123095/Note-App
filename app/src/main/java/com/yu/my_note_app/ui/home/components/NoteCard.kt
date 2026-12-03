@@ -96,9 +96,9 @@ fun NoteCard(
 
                 // タイトル（最大 2 行、はみ出したら「…」）
                 Text(
-                    text = note.title,
+                    text = note.title.trim().ifEmpty { note.content.trim() },
                     style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 

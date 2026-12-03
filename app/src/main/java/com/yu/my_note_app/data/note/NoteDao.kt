@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface NoteDao{
     // 全メモを監視する。テーブルが変わるたびに新しいリストが流れてくる
-    @Query("select * from notes")
+    @Query("select * from notes order by updatedAt desc")
     fun observeAll(): Flow<List<Note>>
 
     // ID で 1 件取得する

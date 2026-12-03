@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ClearAll
@@ -22,11 +23,14 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.yu.my_note_app.ui.components.CustomizedPager
 import java.time.format.DateTimeFormatter
@@ -47,18 +51,19 @@ fun TimerInput(timerState: TimerState){
 
     val interactionSource = remember { MutableInteractionSource() }
 
-    // DatePicker と TimePicker は作るのが重いので、表示を 1 フレーム遅らせる。
-    // こうすると Alarm タブを押した瞬間にメモ欄・日時の欄が表示され、操作への反応が速く感じられる。
+    // DatePicker と TimePicker は作るのが重いので、表示を遅らせる。
+    // Alarm タブを押した瞬間にメモ欄・日時の欄が表示され、トグルの切り替えアニメーションも最後まで動く。
+    // （アニメーションとピッカーの作成は同じメインスレッドで動くので、
+    //   アニメーション中にピッカーを作ると、そのフレームでトグルの動きが止まってしまう）
     // ピッカーは一番下にあるので、後から表示されても上の欄の位置は動かない
     var showPickers by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        withFrameNanos { }   // 最初のフレーム（ピッカーなし）が描かれるまで待つ
-        showPickers = true   // 次のフレームでピッカーを作る（2 ページ同時なので高さはそろう）
+        delay(TypeToggleAnimationMillis.toLong())  // トグルのアニメーションが終わるまで待つ
+        showPickers = true   // ピッカーを作る（2 ページ同時なので高さはそろう）
     }
 
 
     val timerText = timerState.dateTime?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) ?: ""
-
 
     Column(Modifier.fillMaxSize()) {
 
@@ -90,10 +95,11 @@ fun TimerInput(timerState: TimerState){
         // 急に現れないように、短いフェードインで表示する
         AnimatedVisibility(
             visible = showPickers,
-            enter = fadeIn(animationSpec = tween(durationMillis = 250))
+            enter = fadeIn(animationSpec = tween(durationMillis = 150))
         ) {
             CustomizedPager(
-                pages = timerInputTips
+                pages = timerInputTips,
+                usePreload = true
             )
         }
     }

@@ -1,6 +1,9 @@
 package com.yu.my_note_app
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -18,20 +21,29 @@ import kotlinx.serialization.Serializable
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    fun NavBackStackEntry.runIfResumed(action:() -> Unit) {
+        if (lifecycle.currentState == Lifecycle.State.RESUMED){
+            action()
+            }
+    }
     NavHost(navController, startDestination=Home){
-        composable<Home>{
+        composable<Home>{ entry ->
             HomeScreen(
-                onEditor = {id, type -> navController.navigate(Editor(id, type))},
-                onAlarmList = { navController.navigate(AlarmList) }
+                onEditor = {id, type -> entry.runIfResumed{ navController.navigate(Editor(id, type)) } },
+                onAlarmList = dropUnlessResumed {navController.navigate(AlarmList)
+                    }
             )
         }
         composable<Editor> {
             EditorScreen(onBack = {navController.popBackStack()})
         }
-        composable<AlarmList> {
+        composable<AlarmList> { entry ->
             AlarmListScreen(
                 onBack = { navController.popBackStack() },
-                onEditor = { id, type -> navController.navigate(Editor(id, type)) }
+                onEditor = { id, type ->
+                    entry.runIfResumed{
+                        navController.navigate(Editor(id, type))
+                    }}
             )
         }
 
