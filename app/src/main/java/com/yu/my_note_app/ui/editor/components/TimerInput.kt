@@ -25,7 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yu.my_note_app.ui.components.CustomizedPager
@@ -47,13 +47,15 @@ fun TimerInput(timerState: TimerState){
 
     val interactionSource = remember { MutableInteractionSource() }
 
-    // DatePicker と TimePicker は作るのが重いので、表示を 1 フレーム遅らせる。
-    // こうすると Alarm タブを押した瞬間にメモ欄・日時の欄が表示され、操作への反応が速く感じられる。
+    // DatePicker と TimePicker は作るのが重いので、表示を遅らせる。
+    // Alarm タブを押した瞬間にメモ欄・日時の欄が表示され、トグルの切り替えアニメーションも最後まで動く。
+    // （アニメーションとピッカーの作成は同じメインスレッドで動くので、
+    //   アニメーション中にピッカーを作ると、そのフレームでトグルの動きが止まってしまう）
     // ピッカーは一番下にあるので、後から表示されても上の欄の位置は動かない
     var showPickers by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        withFrameNanos { }   // 最初のフレーム（ピッカーなし）が描かれるまで待つ
-        showPickers = true   // 次のフレームでピッカーを作る（2 ページ同時なので高さはそろう）
+        delay(TypeToggleAnimationMillis.toLong())  // トグルのアニメーションが終わるまで待つ
+        showPickers = true   // ピッカーを作る（2 ページ同時なので高さはそろう）
     }
 
 

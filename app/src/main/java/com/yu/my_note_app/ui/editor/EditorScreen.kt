@@ -25,7 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yu.my_note_app.ui.components.Header
 import com.yu.my_note_app.ui.editor.components.AlarmFormPanel
 import com.yu.my_note_app.ui.editor.components.NoteFormPanel
-import com.yu.my_note_app.ui.editor.components.TypeToggleButton
+import com.yu.my_note_app.ui.editor.components.TypeToggle
 
 @Composable
 fun EditorScreen(
@@ -77,32 +77,17 @@ fun EditorScreen(
 
                 // Tab bar
                 is EditorUiState.Ready -> {
+                    // 新規作成のときだけ、Note / Alarm を切り替えられる（編集中は種類を固定）
                     if (s.mode is EditorMode.Create)
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.Center) {
-                            // Call Note
-                            TypeToggleButton(
-                                label = "Note",
-                                selected = s.selected == EditorType.NOTE,
-                                onClick = {
-                                    editorViewModel.manageForm(
-                                        EditorEvent.ChangeType(type = EditorType.NOTE)
-                                    )
-                                }
-                            )
-
-                            // Call Alarm
-                            TypeToggleButton(
-                                label = "Alarm",
-                                selected = s.selected == EditorType.ALARM,
-                                onClick = {
-                                    editorViewModel.manageForm(
-                                        EditorEvent.ChangeType(type = EditorType.ALARM)
-                                    )
-                                }
-
-                            )
-                        }
+                        TypeToggle(
+                            selected = s.selected,
+                            onSelect = { type ->
+                                editorViewModel.manageForm(
+                                    EditorEvent.ChangeType(type = type)
+                                )
+                            },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
 
                     // error statement
                     s.visibleErrors.forEach { err ->
