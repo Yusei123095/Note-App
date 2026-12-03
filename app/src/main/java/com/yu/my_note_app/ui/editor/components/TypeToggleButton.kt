@@ -53,7 +53,7 @@ private val PillShape = RoundedCornerShape(50)
  * アラームのフォーム（TimerInput）は、この時間が過ぎてから重いピッカーを作る。
  * アニメーションの途中で重い処理が入ると、そのフレームで動きが止まって見えるため。
  */
-const val TypeToggleAnimationMillis = 250
+const val TypeToggleAnimationMillis = 200
 
 // 位置・色すべてに同じ長さとイージングを使い、決まった時間で必ず終わるようにする
 // （ばね（spring）だと終わる時間が決まらず、ピッカーを作り始めるタイミングを合わせられない）
