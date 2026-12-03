@@ -72,7 +72,7 @@ fun NoteList(modifier: Modifier = Modifier,
                     {
                         AlarmCard(
                             alarm,
-                            Modifier.padding(vertical = 10.dp),
+                            Modifier.padding(vertical = 5.dp),
                             onClick = onClick,
                             onLongClick = onLongClick
                             )
@@ -91,8 +91,7 @@ fun NoteList(modifier: Modifier = Modifier,
 
         // メモ：縦スクロールのリスト。LazyColumn は画面に見えている分だけ描画する
         if (notes.isNotEmpty()) Text("メモ", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        LazyColumn(
-        ) {
+        LazyColumn() {
             items( notes.size){
                 index ->
                 NoteCard(

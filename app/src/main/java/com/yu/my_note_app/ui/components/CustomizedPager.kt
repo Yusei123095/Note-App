@@ -30,8 +30,7 @@ fun CustomizedPager(modifier: Modifier = Modifier,
                 Modifier
                     .wrapContentHeight()
                     .fillMaxWidth()
-                    .align(Alignment.CenterHorizontally)
-                    .padding(vertical = 3.dp),
+                    .align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.Center
             ) {
                 repeat(pagerState.pageCount){page ->
