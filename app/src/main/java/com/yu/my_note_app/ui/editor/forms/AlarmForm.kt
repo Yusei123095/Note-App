@@ -2,28 +2,41 @@ package com.yu.my_note_app.ui.editor.forms
 
 import com.yu.my_note_app.data.alarm.Alarm
 import com.yu.my_note_app.ui.editor.EditorError
-import com.yu.my_note_app.ui.editor.components.defaultDateTime
-import com.yu.my_note_app.ui.editor.components.toMillis
+import com.yu.my_note_app.util.toEpochMillis
+import com.yu.my_note_app.util.toLocalDate
+import com.yu.my_note_app.util.toRepeatBits
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
 
 data class AlarmForm(
     val memo: String = "",
-    val triggerAt: Long? = null
+    val date: LocalDate = LocalDate.now(),
+    val time: LocalTime = LocalTime.now(),
+    val repeatDays: Set<DayOfWeek> = emptySet()
 ) {
+    // 鳴らす時刻（エポックミリ秒）。保存するときに使う
+    val triggerAt: Long
+        get() = toEpochMillis(date, time)
+
     fun validate(now: Long = System.currentTimeMillis()): Set<EditorError> = buildSet {
+        val thisYear = now.toLocalDate().year
         when {
-            triggerAt == null -> add(EditorError.DateNotSelected)
+            date.year !in thisYear..thisYear + 1 -> add(EditorError.YearOutOfRange)
             triggerAt <= now -> add(EditorError.PastTime)
         }
     }
 
     fun toNew(): Alarm = Alarm(
         memo = this.memo,
-        triggerAt = this.triggerAt ?: defaultDateTime().toMillis()
+        triggerAt = this.triggerAt,
+        repeatDays = this.repeatDays.toRepeatBits()
     )
 
     fun applyTo(original: Alarm): Alarm = original.copy(
         memo = memo,
-        triggerAt = triggerAt ?: original.triggerAt,
+        triggerAt = triggerAt,
+        repeatDays = repeatDays.toRepeatBits(),
         updatedAt = System.currentTimeMillis()
     )
 }
