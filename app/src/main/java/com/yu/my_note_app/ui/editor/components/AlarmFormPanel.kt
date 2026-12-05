@@ -48,6 +48,8 @@ fun AlarmFormPanel(modifier: Modifier= Modifier,
                    onReset: () -> Unit
 ){
 
+    // TimePicker の状態。initialHour / initialMinute は最初の 1 回しか使われないので、
+    // その後の変更は下の 2 つの LaunchedEffect で AlarmForm とそろえる
     val timeState = rememberTimePickerState(
         initialHour = alarmForm.time.hour,
         initialMinute = alarmForm.time.minute,
@@ -58,11 +60,15 @@ fun AlarmFormPanel(modifier: Modifier= Modifier,
     val timeDigits = alarmForm.time.format(TimeDigitsFormat)
     val focusManager = LocalFocusManager.current
 
+    // ピッカー → AlarmForm：ピッカーで時刻を動かしたら、ViewModel に送る
     LaunchedEffect(timeState.hour, timeState.minute) {
         onAlarmChange(null, LocalTime.of(timeState.hour, timeState.minute), null)
     }
 
+    // AlarmForm → ピッカー：入力欄やリセットで時刻が変わったら、ピッカーにも反映する
     LaunchedEffect(alarmForm.time) {
+        // すでに同じ時刻なら何もしない。これがないと、上の LaunchedEffect と
+        // お互いに呼び合って、同じ値を何度も送ることになる
         if (timeState.hour != alarmForm.time.hour || timeState.minute != alarmForm.time.minute) {
             timeState.hour = alarmForm.time.hour
             timeState.minute = alarmForm.time.minute
