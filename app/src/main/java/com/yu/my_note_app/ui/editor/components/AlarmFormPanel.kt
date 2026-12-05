@@ -1,33 +1,105 @@
 package com.yu.my_note_app.ui.editor.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
+import com.yu.my_note_app.ui.components.CustomizedPager
 import com.yu.my_note_app.ui.components.SingleLineTextField
 import com.yu.my_note_app.ui.editor.forms.AlarmForm
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmFormPanel(modifier: Modifier= Modifier,
                    alarmForm: AlarmForm,
-                   onTriggerAtChange: (Long) -> Unit,
-                   onMemoChange: (String) -> Unit
+                   onAlarmChange: (LocalDate?, LocalTime?, Set<DayOfWeek>?) -> Unit,
+                   onMemoChange: (String) -> Unit,
+                   onReset: () -> Unit
 ){
-    val initialMillis by
-        rememberSaveable { mutableStateOf(alarmForm.triggerAt) }
-    val timerState = rememberTimerState(initialMillis)
 
-    val currentOnTriggerAtChange by rememberUpdatedState(onTriggerAtChange)
-    LaunchedEffect(timerState.epochMillis) {
+    val timeState = rememberTimePickerState(
+        initialHour = alarmForm.time.hour,
+        initialMinute = alarmForm.time.minute,
+        is24Hour = true
+    )
 
-        timerState.epochMillis?.let { currentOnTriggerAtChange(it) }
+    val dateDigits = alarmForm.date.format(DateDigitsFormat) ?: ""
+    val timeDigits = alarmForm.time.format(TimeDigitsFormat)
+    val focusManager = LocalFocusManager.current
 
+    LaunchedEffect(timeState.hour, timeState.minute) {
+        onAlarmChange(null, LocalTime.of(timeState.hour, timeState.minute), null)
+    }
+
+    LaunchedEffect(alarmForm.time) {
+        if (timeState.hour != alarmForm.time.hour || timeState.minute != alarmForm.time.minute) {
+            timeState.hour = alarmForm.time.hour
+            timeState.minute = alarmForm.time.minute
+        }
+    }
+
+    val timerInputTips: List<@Composable () -> Unit> = listOf(
+        {
+            RepeatDaysCalendar(
+                triggerDate = alarmForm.date,
+                onChangeTriggerDate = {onAlarmChange(it, null, null)},
+                selectedDays = alarmForm.repeatDays,
+                onSelectedDaysChange = {onAlarmChange(null, null, it)}
+            )
+        },
+        {
+            TimePicker(
+                modifier = Modifier.fillMaxWidth(),
+                state = timeState
+
+            )
+        },
+
+        )
+    // 入力された 8 桁（ddMMyyyy）を日付にする。存在しない日付なら false（欄が赤くなる）
+    // 年の範囲や過去かどうかは、保存するときに AlarmForm.validate() が確認する
+    fun inputDate(digits: String): Boolean {
+        val newDate = parseDateDigits(digits) ?: return false
+        onAlarmChange(newDate, null, null)
+        return true
+    }
+
+    // 入力された 4 桁（HHmm）を時刻にする。存在しない時刻なら false
+    fun inputTime(digits: String): Boolean {
+        val newTime = parseTimeDigits(digits) ?: return false
+        onAlarmChange(null, newTime, null)
+        return true
     }
 
     Column(modifier
@@ -37,7 +109,55 @@ fun AlarmFormPanel(modifier: Modifier= Modifier,
             onChangeText = onMemoChange,
             label = "Memo"
         )
-        TimerInput(timerState)
-    }
+
+
+        Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // 日付の方が文字数が多いので、少し広くする
+                DateTimeField(
+                    value = dateDigits,
+                    maxDigits = 8,
+                    separator = DateSeparator,
+                    onComplete = {d -> inputDate(d)},
+                    icon = Icons.Default.CalendarToday,
+                    contentDescription = "date",
+                    modifier = Modifier.weight(1.6f)
+                )
+                DateTimeField(
+                    value = timeDigits,
+                    maxDigits = 4,
+                    separator = TimeSeparator,
+                    onComplete = {d ->  inputTime(d)},
+                    icon = Icons.Default.Schedule,
+                    contentDescription = "time",
+                    modifier = Modifier.weight(1f)
+                )
+                // 日付・時刻・繰り返す曜日をまとめてリセットする
+                IconButton(onClick = {
+                    focusManager.clearFocus()
+                    onReset()
+                }) {
+                    Icon(Icons.Default.RestartAlt, contentDescription = "reset")
+                }
+            }
+
+            if (alarmForm.validate().isNotEmpty()) Text(modifier = Modifier.padding(horizontal = 3.dp),
+                text = "このタイマーは有効ではありません", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error
+            )
+            // ピッカーは重いので、メモ欄・日時の欄を先に表示してから、次のフレームで作る。
+            // 急に現れないように、短いフェードインで表示する
+            AnimatedVisibility(
+                visible = true,
+                enter = fadeIn(animationSpec = tween(durationMillis = 150))
+            ) {
+                CustomizedPager(
+                    pages = timerInputTips,
+                    usePreload = true
+                )
+            }
+        }
 
 }
