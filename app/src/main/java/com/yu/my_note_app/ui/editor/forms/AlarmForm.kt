@@ -2,6 +2,7 @@ package com.yu.my_note_app.ui.editor.forms
 
 import com.yu.my_note_app.data.alarm.Alarm
 import com.yu.my_note_app.ui.editor.EditorError
+import com.yu.my_note_app.util.defaultDateTime
 import com.yu.my_note_app.util.toEpochMillis
 import com.yu.my_note_app.util.toLocalDate
 import com.yu.my_note_app.util.toRepeatBits
@@ -11,8 +12,8 @@ import java.time.LocalTime
 
 data class AlarmForm(
     val memo: String = "",
-    val date: LocalDate = LocalDate.now(),
-    val time: LocalTime = LocalTime.now(),
+    val date: LocalDate = defaultDateTime().toLocalDate(),
+    val time: LocalTime = defaultDateTime().toLocalTime(),
     val repeatDays: Set<DayOfWeek> = emptySet()
 ) {
     // 鳴らす時刻（エポックミリ秒）。保存するときに使う
