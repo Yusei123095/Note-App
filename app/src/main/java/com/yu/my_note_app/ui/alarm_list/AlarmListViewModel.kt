@@ -54,13 +54,22 @@ class AlarmListViewModel(private val alarmRepo: AlarmRepository) : ViewModel() {
             initialValue = AlarmListUiState()
         )
 
-    // 表示中のリストから探して削除する。deleteAlarm は AlarmManager の予約もキャンセルする
+    // 表示中のリストから id で探す
+    private fun findAlarm(id: String): Alarm? =
+        uiState.value.let { it.upcoming + it.ended }.find { it.id == id }
+
+    // 削除する。deleteAlarm は AlarmManager の予約もキャンセルする
     fun delete(id: String) {
-        viewModelScope.launch {
-            val state = uiState.value
-            (state.upcoming + state.ended)
-                .find { it.id == id }
-                ?.let { alarmRepo.deleteAlarm(it) }
-        }
+        viewModelScope.launch { findAlarm(id)?.let { alarmRepo.deleteAlarm(it) } }
+    }
+
+    // オフにする。予約もキャンセルされ、一覧の「終了」に移る
+    fun turnOff(id: String) {
+        viewModelScope.launch { findAlarm(id)?.let { alarmRepo.turnOffAlarm(it) } }
+    }
+
+    // オンにする。鳴る時刻がまだ先のときだけ予約し直され、一覧の「予定」に移る
+    fun turnOn(id: String) {
+        viewModelScope.launch { findAlarm(id)?.let { alarmRepo.turnOnAlarm(it) } }
     }
 }

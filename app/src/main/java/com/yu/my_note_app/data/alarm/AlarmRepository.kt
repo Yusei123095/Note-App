@@ -5,11 +5,13 @@ import android.util.Log
 import androidx.sqlite.SQLiteException
 import com.yu.my_note_app.alarm.AlarmScheduler
 import com.yu.my_note_app.data.SaveResult
+import com.yu.my_note_app.util.getCurrentTimeMillis
 import com.yu.my_note_app.util.nextTriggerDateTime
 import com.yu.my_note_app.util.toEpochMillis
 import com.yu.my_note_app.util.toLocalDateTime
 import com.yu.my_note_app.util.toRepeatDays
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDateTime
 
 /**
  * アラームのデータ操作をまとめるクラス。ViewModel や Receiver はここを通して操作する。
@@ -61,7 +63,26 @@ class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: Ala
             val updated = alarm.copy(triggerAt = toEpochMillis(next.toLocalDate(), next.toLocalTime()))
             if (dao.update(updated) > 0) alarmScheduler.schedule(updated)
         }
+    }
 
+    suspend fun turnOffAlarm(alarm: Alarm): SaveResult = try {
+        if (dao.turnOff(alarm.id) > 0){
+            alarmScheduler.cancel(alarm)
+            SaveResult.Success
+        }
+        else SaveResult.NotFound
+    } catch (e: SQLiteException){
+        SaveResult.Failure
+    }
+
+    suspend fun turnOnAlarm(alarm: Alarm): SaveResult = try {
+        if (alarm.triggerAt > getCurrentTimeMillis() && dao.turnOn(alarm.id) > 0){
+            alarmScheduler.schedule(alarm)
+            SaveResult.Success
+        }
+        else SaveResult.NotFound
+    } catch (e: SQLiteException){
+        SaveResult.Failure
     }
 
     // 削除：DB から削除できたら、予約もキャンセルする（消したアラームが鳴らないように）

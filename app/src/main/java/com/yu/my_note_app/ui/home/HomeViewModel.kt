@@ -82,7 +82,7 @@ class HomeViewModel(
                     state.notes.find { it.id == id }?.let { noteRepo.deleteNote(it) }
                 EditorType.ALARM ->
                     // deleteAlarm は AlarmManager の予約もキャンセルする
-                    state.alarms.find { it.id == id }?.let { alarmRepo.deleteAlarm(it) }
+                    state.alarms.find { it.id == id }?.let { alarmRepo.turnOffAlarm(it) }
             }
         }
     }
