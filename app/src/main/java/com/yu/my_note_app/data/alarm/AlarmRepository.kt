@@ -5,6 +5,10 @@ import android.util.Log
 import androidx.sqlite.SQLiteException
 import com.yu.my_note_app.alarm.AlarmScheduler
 import com.yu.my_note_app.data.SaveResult
+import com.yu.my_note_app.util.nextTriggerDateTime
+import com.yu.my_note_app.util.toEpochMillis
+import com.yu.my_note_app.util.toLocalDateTime
+import com.yu.my_note_app.util.toRepeatDays
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -25,7 +29,6 @@ class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: Ala
     suspend fun insertAlarm(alarm: Alarm): SaveResult = try {
         dao.insert(alarm)
         alarmScheduler.schedule(alarm)
-
         SaveResult.Success
     } catch (e: SQLiteException){
         Log.e("NoteRepo", "insert failed", e)
@@ -44,8 +47,22 @@ class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: Ala
         SaveResult.Failure
     }
 
-    // 無効化：鳴った後に AlarmReceiver から呼ばれる。予約は既に使われているのでキャンセル不要
-    suspend fun turnOffAlarm(id: String) = dao.turnOff(id)
+    // 鳴った後に AlarmReceiver から呼ばれる。
+    // 繰り返しなら次の日時に予約し直し、そうでなければ無効にする（使った予約はキャンセル不要）
+    suspend fun onAlarmFired(alarm: Alarm) {
+        val firedAt = alarm.triggerAt.toLocalDateTime()
+        val next = nextTriggerDateTime(
+            alarm.repeatDays.toRepeatDays(),
+            firedAt.toLocalTime())
+
+        if(next == null) {
+            dao.turnOff(alarm.id)
+        } else {
+            val updated = alarm.copy(triggerAt = toEpochMillis(next.toLocalDate(), next.toLocalTime()))
+            if (dao.update(updated) > 0) alarmScheduler.schedule(updated)
+        }
+
+    }
 
     // 削除：DB から削除できたら、予約もキャンセルする（消したアラームが鳴らないように）
     suspend fun deleteAlarm(alarm: Alarm): SaveResult = try {

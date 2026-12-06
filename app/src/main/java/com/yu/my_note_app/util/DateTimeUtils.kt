@@ -42,6 +42,26 @@ fun Int?.toRepeatDays(): Set<DayOfWeek> =
     if (this == null) emptySet()
     else DayOfWeek.values().filter { this and (1 shl (it.value - 1)) != 0 }.toSet()
 
+/**
+ * 繰り返すアラームが次に鳴る日時。繰り返しがなければ null。
+ * 今日から 7 日後までを順に見て、繰り返す曜日で、かつ now より後の最初の日時を返す。
+ * （7 日後まで見るのは、繰り返す曜日が今日だけで時刻がもう過ぎたとき、来週の同じ曜日にするため）
+ *
+ * 例：now = 月曜 10:00、time = 09:00、repeatDays = 月・水 → 水曜 09:00
+ *
+ * @param now この時刻より後を探す。開始日が未来のアラームなら、その日の 0 時を渡す
+ */
+fun nextTriggerDateTime(
+    repeatDays: Set<DayOfWeek>,
+    time: LocalTime,
+    now: LocalDateTime = LocalDateTime.now()
+): LocalDateTime? {
+    if (repeatDays.isEmpty()) return null
+    return (0..7L).asSequence()
+        .map { now.toLocalDate().plusDays(it).atTime(time) }
+        .first { it.dayOfWeek in repeatDays && it.isAfter(now) }
+}
+
 fun formatCreatedAt(millis: Long): String =
     Instant.ofEpochMilli(millis)
         .atZone(ZoneId.systemDefault())
