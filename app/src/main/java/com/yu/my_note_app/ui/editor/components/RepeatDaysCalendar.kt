@@ -58,13 +58,13 @@ fun RepeatDaysCalendar(
     modifier: Modifier = Modifier
 ) {
 
-    val currentMonth = YearMonth.from(triggerDate)
-    var month by rememberSaveable { mutableStateOf(currentMonth) }
+    val thisMonth = YearMonth.now()
+    var month by rememberSaveable { mutableStateOf(YearMonth.from(triggerDate)) }
 
     Column(modifier.fillMaxWidth()) {
         MonthHeader(
             month = month,
-            canGoBack = month > currentMonth,
+            canGoBack = month > thisMonth,
             onMonthChange = { month = it }
         )
 
