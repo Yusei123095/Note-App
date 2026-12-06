@@ -3,6 +3,7 @@ package com.yu.my_note_app.ui.editor.forms
 import com.yu.my_note_app.data.alarm.Alarm
 import com.yu.my_note_app.ui.editor.EditorError
 import com.yu.my_note_app.util.defaultDateTime
+import com.yu.my_note_app.util.getCurrentTimeMillis
 import com.yu.my_note_app.util.toEpochMillis
 import com.yu.my_note_app.util.toLocalDate
 import com.yu.my_note_app.util.toRepeatBits
@@ -20,7 +21,7 @@ data class AlarmForm(
     val triggerAt: Long
         get() = toEpochMillis(date, time)
 
-    fun validate(now: Long = System.currentTimeMillis()): Set<EditorError> = buildSet {
+    fun validate(now: Long = getCurrentTimeMillis()): Set<EditorError> = buildSet {
         val thisYear = now.toLocalDate().year
         when {
             date.year !in thisYear..thisYear + 1 -> add(EditorError.YearOutOfRange)

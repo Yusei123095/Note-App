@@ -30,6 +30,8 @@ fun toEpochMillis(date: LocalDate, time: LocalTime): Long =
 fun defaultDateTime(): LocalDateTime =
     LocalDateTime.now().plusMinutes(2).withSecond(0).withNano(0)
 
+fun getCurrentTimeMillis(): Long = System.currentTimeMillis()
+
 // 繰り返す曜日は、DB（Alarm.repeatDays）に 1 つの Int で保存する。
 // 1 曜日 = 1 ビット：月曜 = bit 0 … 日曜 = bit 6。繰り返しなし = null
 
