@@ -255,7 +255,7 @@ private fun AlarmListContentPreview() {
         AlarmListContent(
             upcoming = listOf(
                 Alarm(id = "1", memo = "会議の準備", triggerAt = now + hour),
-                Alarm(id = "2", memo = "薬を飲む", triggerAt = now + 5 * hour),
+                Alarm(id = "2", memo = "薬を飲む", triggerAt = now + 5 * hour, repeatDays = 0b10101), // 月・水・金
             ),
             ended = listOf(
                 Alarm(id = "3", memo = "洗濯物を取り込む", triggerAt = now - hour, enable = false),

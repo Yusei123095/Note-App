@@ -38,6 +38,7 @@ data class AlarmForm(
         memo = memo,
         triggerAt = triggerAt,
         repeatDays = repeatDays.toRepeatBits(),
-        updatedAt = System.currentTimeMillis()
+        updatedAt = System.currentTimeMillis(),
+        enable = true
     )
 }
