@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.AlarmOff
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
@@ -93,11 +95,19 @@ fun HomeScreen(modifier: Modifier = Modifier,
 
     }
 
-    // 削除の確認ダイアログ。pendingDelete に値があるときだけ表示する
+    // 確認ダイアログ。pendingDelete に値があるときだけ表示する
+    // メモは削除、アラームはオフにする（ホームのアラームは全部オンなので、いつもオフにする操作になる）
     pendingDelete?.let { (id, type) ->
+        val isNote = type == EditorType.NOTE
         DeleteConfirmDialog(
-            title = if (type == EditorType.NOTE) "メモを削除" else "アラームを削除",
-            // 「削除」：ViewModel に削除を依頼して、ダイアログを閉じる
+            title = if (isNote) "メモを削除" else "アラームをオフにする",
+            message = if (isNote) "削除すると元に戻せません。よろしいですか？"
+                else "このアラームは鳴らなくなります。アラーム一覧の「終了」に移動します。",
+            confirmText = if (isNote) "削除" else "オフにする",
+            icon = if (isNote) Icons.Outlined.Delete else Icons.Outlined.AlarmOff,
+            // オフは取り消せる操作なので、赤くしない
+            destructive = isNote,
+            // 確定：ViewModel に依頼して、ダイアログを閉じる
             onConfirm = {
                 viewModel.homeEvent(HomeEvent.Delete(id, type))
                 pendingDelete = null
