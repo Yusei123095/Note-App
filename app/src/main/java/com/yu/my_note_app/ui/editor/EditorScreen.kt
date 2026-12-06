@@ -123,12 +123,13 @@ fun EditorScreen(
                                     )
 
                                 },
-                                onTriggerAtChange = { millis ->
+                                onAlarmChange = { date, time, repeatDays ->
                                     editorViewModel.manageForm(
-                                        EditorEvent.EditAlarmTrigger(millis)
+                                        EditorEvent.EditAlarmTrigger(date, time, repeatDays)
                                     )
 
-                                }
+                                },
+                                onReset = editorViewModel::resetAlarm
                             )
 
                         }

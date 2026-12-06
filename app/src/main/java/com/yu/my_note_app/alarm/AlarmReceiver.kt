@@ -33,8 +33,8 @@ class AlarmReceiver: BroadcastReceiver() {
                     // 削除済みなどで見つからなければ何もしない
                     val alarm = alarmRepo.getAlarmById(alarmId) ?: return@launch
                     showAlarmNotification(context, alarm)
-                    // 1 回鳴ったら無効にする（繰り返しは未対応）
-                    alarmRepo.turnOffAlarm(alarm.id)
+                    // 繰り返しなら次の日時に予約し直し、そうでなければ無効にする
+                    alarmRepo.onAlarmFired(alarm)
                     Log.d("Alarm test", "Alarm works successfully")
                 }
                 finally {
