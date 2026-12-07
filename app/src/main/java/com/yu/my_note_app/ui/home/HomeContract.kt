@@ -24,5 +24,6 @@ data class HomeUiState(
  */
 sealed interface HomeEvent{
     // メモまたはアラームを削除する（確認ダイアログで「削除」が押されたとき）
-    data class Delete(val id: String, val type: EditorType): HomeEvent
+    data class DeleteNote(val id: String): HomeEvent
+    data class TurnOffAlarm(val id: String): HomeEvent
 }

@@ -102,14 +102,15 @@ fun HomeScreen(modifier: Modifier = Modifier,
         DeleteConfirmDialog(
             title = if (isNote) "メモを削除" else "アラームをオフにする",
             message = if (isNote) "削除すると元に戻せません。よろしいですか？"
-                else "このアラームは鳴らなくなります。アラーム一覧の「終了」に移動します。",
+                else "このアラームは鳴らなくなります。アラーム一覧の「オフ・終了」に移動します。",
             confirmText = if (isNote) "削除" else "オフにする",
             icon = if (isNote) Icons.Outlined.Delete else Icons.Outlined.AlarmOff,
             // オフは取り消せる操作なので、赤くしない
             destructive = isNote,
             // 確定：ViewModel に依頼して、ダイアログを閉じる
             onConfirm = {
-                viewModel.homeEvent(HomeEvent.Delete(id, type))
+                if (isNote) viewModel.homeEvent(HomeEvent.DeleteNote(id))
+                else viewModel.homeEvent(HomeEvent.TurnOffAlarm(id))
                 pendingDelete = null
             },
             // 「キャンセル」・外側のタップ・戻るボタン：閉じるだけ
