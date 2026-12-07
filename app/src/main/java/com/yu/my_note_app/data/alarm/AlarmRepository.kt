@@ -61,7 +61,34 @@ class AlarmRepository(private val dao: AlarmDao, private val alarmScheduler: Ala
             val updated = alarm.copy(triggerAt = toEpochMillis(next.toLocalDate(), next.toLocalTime()))
             if (dao.update(updated) > 0) alarmScheduler.schedule(updated)
         }
+    }
 
+    suspend fun turnOffAlarm(alarm: Alarm): SaveResult = try {
+        if (dao.turnOff(alarm.id) > 0){
+            alarmScheduler.cancel(alarm)
+            SaveResult.Success
+        }
+        else SaveResult.NotFound
+    } catch (e: SQLiteException){
+        SaveResult.Failure
+    }
+
+    // オンにする。DB から読み直し、今の時刻で鳴る時刻を決めてから保存・予約する
+    // （メニューを開いている間に時刻が過ぎることもあるので、画面が持っている値は使わない）
+    // 時刻が過ぎた繰り返しアラームは、次の曜日に進める。1 回だけのアラームなら PastTime
+    suspend fun turnOnAlarm(id: String): SaveResult {
+        return try {
+            val alarm = dao.getAlarmById(id) ?: return SaveResult.NotFound
+            val triggerAt = alarm.turnOnTriggerAt() ?: return SaveResult.PastTime
+            val updated = alarm.copy(enable = true, triggerAt = triggerAt)
+            if (dao.update(updated) > 0) {
+                alarmScheduler.schedule(updated)
+                SaveResult.Success
+            }
+            else SaveResult.NotFound
+        } catch (e: SQLiteException) {
+            SaveResult.Failure
+        }
     }
 
     // 削除：DB から削除できたら、予約もキャンセルする（消したアラームが鳴らないように）

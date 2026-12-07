@@ -21,12 +21,12 @@ import kotlinx.coroutines.launch
 data class AlarmListUiState(
     // これから鳴るアラーム（時刻の早い順）
     val upcoming: List<Alarm> = emptyList(),
-    // 鳴り終わったアラーム（新しい順）
+    // オフにしたアラームと、鳴り終わったアラーム（新しい順）
     val ended: List<Alarm> = emptyList(),
 )
 
 /**
- * アラーム一覧画面の ViewModel。全アラームを「予定」と「終了」に分けて持つ。
+ * アラーム一覧画面の ViewModel。全アラームを「予定」と「オフ・終了」に分けて持つ。
  */
 class AlarmListViewModel(private val alarmRepo: AlarmRepository) : ViewModel() {
 
@@ -54,13 +54,22 @@ class AlarmListViewModel(private val alarmRepo: AlarmRepository) : ViewModel() {
             initialValue = AlarmListUiState()
         )
 
-    // 表示中のリストから探して削除する。deleteAlarm は AlarmManager の予約もキャンセルする
+    // 表示中のリストから id で探す
+    private fun findAlarm(id: String): Alarm? =
+        uiState.value.let { it.upcoming + it.ended }.find { it.id == id }
+
+    // 削除する。deleteAlarm は AlarmManager の予約もキャンセルする
     fun delete(id: String) {
-        viewModelScope.launch {
-            val state = uiState.value
-            (state.upcoming + state.ended)
-                .find { it.id == id }
-                ?.let { alarmRepo.deleteAlarm(it) }
-        }
+        viewModelScope.launch { findAlarm(id)?.let { alarmRepo.deleteAlarm(it) } }
+    }
+
+    // オフにする。予約もキャンセルされ、一覧の「オフ・終了」に移る
+    fun turnOff(id: String) {
+        viewModelScope.launch { findAlarm(id)?.let { alarmRepo.turnOffAlarm(it) } }
+    }
+
+    // オンにする。鳴る時刻を決めて予約し直すのは Repository。一覧の「予定」に移る
+    fun turnOn(id: String) {
+        viewModelScope.launch { alarmRepo.turnOnAlarm(id) }
     }
 }

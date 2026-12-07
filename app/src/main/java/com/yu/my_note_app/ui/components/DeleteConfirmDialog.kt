@@ -9,16 +9,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 
 /**
- * 削除の確認ダイアログ。メモ・アラームのどちらにも使える。
+ * 確認ダイアログ。メモ・アラームの削除のほか、アラームをオフにするときにも使う。
+ * 何も指定しなければ削除用（ゴミ箱のアイコン、赤い「削除」ボタン）になる。
  *
  * 表示するかどうかは呼び出し側で決める（例：削除対象が null でないときだけ呼ぶ）。
  *
  * @param title     ダイアログのタイトル（例：「メモを削除」）
  * @param message   本文（例：「削除すると元に戻せません。よろしいですか？」）
- * @param onConfirm 「削除」が押されたとき
+ * @param confirmText 確定ボタンの文字（例：「削除」「オフにする」）
+ * @param icon        上に表示するアイコン
+ * @param destructive true なら取り消せない操作として、アイコンと確定ボタンを赤くする
+ * @param onConfirm 確定ボタンが押されたとき
  * @param onDismiss 「キャンセル」・ダイアログの外側・戻るボタンで閉じられたとき
  */
 @Composable
@@ -28,23 +33,28 @@ fun DeleteConfirmDialog(
     modifier: Modifier = Modifier,
     title: String = "削除の確認",
     message: String = "削除すると元に戻せません。よろしいですか？",
+    confirmText: String = "削除",
+    icon: ImageVector = Icons.Outlined.Delete,
+    destructive: Boolean = true,
 ) {
+    // 取り消せない操作はエラー色（赤）で目立たせる。それ以外は通常の色
+    val accent = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
         icon = {
             Icon(
-                imageVector = Icons.Outlined.Delete,
+                imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.error
+                tint = accent
             )
         },
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                // 取り消せない操作なので、エラー色（赤）で目立たせる
-                Text("削除", color = MaterialTheme.colorScheme.error)
+                Text(confirmText, color = accent)
             }
         },
         dismissButton = {

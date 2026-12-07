@@ -68,24 +68,20 @@ class HomeViewModel(
     // 画面からのイベントの入口。イベントの種類ごとに処理を振り分ける
     fun homeEvent(event: HomeEvent) {
         when (event) {
-            is HomeEvent.Delete -> delete(event.id, event.type)
+            is HomeEvent.DeleteNote ->deleteNote(event.id)
+            is HomeEvent.TurnOffAlarm -> turnOffAlarm(event.id)
         }
     }
 
-    // 表示中のリストから対象を探して削除する。
-    // 削除後は Room の Flow が更新されるので、リストからも自動で消える
-    private fun delete(id: String, type: EditorType) {
+    private fun deleteNote(id: String){
         viewModelScope.launch {
-            val state = homeUiState.value
-            when (type) {
-                EditorType.NOTE ->
-                    state.notes.find { it.id == id }?.let { noteRepo.deleteNote(it) }
-                EditorType.ALARM ->
-                    // deleteAlarm は AlarmManager の予約もキャンセルする
-                    state.alarms.find { it.id == id }?.let { alarmRepo.deleteAlarm(it) }
-            }
+            homeUiState.value.notes.find { it.id == id }?.let { noteRepo.deleteNote(it) }
         }
     }
+
+    private fun turnOffAlarm(id:String){viewModelScope.launch {
+        homeUiState.value.alarms.find { it.id == id }?.let { alarmRepo.turnOffAlarm(it) }
+    }}
 
 
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yu.my_note_app.data.alarm.Alarm
+import com.yu.my_note_app.ui.components.AlarmActionSheet
 import com.yu.my_note_app.ui.components.DeleteConfirmDialog
 import com.yu.my_note_app.ui.components.Header
 import com.yu.my_note_app.ui.editor.EditorType
@@ -45,10 +46,10 @@ import com.yu.my_note_app.ui.home.components.AlarmCard
 import com.yu.my_note_app.ui.theme.MyNoteAppTheme
 
 /**
- * アラーム一覧画面。全アラームを「予定」と「終了」に分けて縦に並べる。
+ * アラーム一覧画面。全アラームを「予定」と「オフ・終了」に分けて縦に並べる。
  *
  * - カードをタップ → 編集画面へ
- * - カードを長押し → 削除の確認ダイアログ
+ * - カードを長押し → メニュー（オン・オフの切り替え、削除）
  * - 右上の × → 前の画面に戻る
  *
  * @param onBack   前の画面に戻る
@@ -63,6 +64,8 @@ fun AlarmListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // 長押しされたアラームの id。null でないときだけメニューを出す
+    var menuAlarmId by rememberSaveable { mutableStateOf<String?>(null) }
     // 削除しようとしているアラームの id。null でないときだけ確認ダイアログを出す
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -80,10 +83,38 @@ fun AlarmListScreen(
                 upcoming = uiState.upcoming,
                 ended = uiState.ended,
                 onClick = onEditor,
-                onLongClick = { id, _ -> pendingDeleteId = id }
+                onLongClick = { id, _ -> menuAlarmId = id }
             )
         }
     }
+
+    // 長押しのメニュー。表示中の一覧から探すので、DB が変わればメニューの中身も最新になる
+    menuAlarmId
+        ?.let { id -> (uiState.upcoming + uiState.ended).find { it.id == id } }
+        ?.let { alarm ->
+            AlarmActionSheet(
+                alarm = alarm,
+                onTurnOff = {
+                    viewModel.turnOff(alarm.id)
+                    menuAlarmId = null
+                },
+                onTurnOn = {
+                    viewModel.turnOn(alarm.id)
+                    menuAlarmId = null
+                },
+                // 時刻が過ぎているので、編集画面で新しい時刻を選んでもらう（保存するとオンに戻る）
+                onEditToTurnOn = {
+                    menuAlarmId = null
+                    onEditor(alarm.id, EditorType.ALARM)
+                },
+                // 削除は取り消せないので、もう一度確認する
+                onDelete = {
+                    menuAlarmId = null
+                    pendingDeleteId = alarm.id
+                },
+                onDismiss = { menuAlarmId = null }
+            )
+        }
 
     pendingDeleteId?.let { id ->
         DeleteConfirmDialog(
@@ -138,7 +169,7 @@ fun AlarmListContent(
                 )
             }
         }
-        // key に id を使うと、削除や「予定 → 終了」への移動がアニメーションで表示される
+        // key に id を使うと、削除や「予定 ⇄ オフ・終了」の移動がアニメーションで表示される
         items(upcoming, key = { it.id }) { alarm ->
             AlarmCard(
                 alarm = alarm,
@@ -150,11 +181,12 @@ fun AlarmListContent(
             )
         }
 
-        // ── 終了（鳴り終わったアラーム）──
+        // ── オフ・終了（オフにしたアラームと、鳴り終わったアラーム）──
+        // どちらかはカード右上のチップ（「オフ」／「終了」）で区別できる
         if (ended.isNotEmpty()) {
             item(key = "header_ended") {
                 SectionHeader(
-                    title = "終了",
+                    title = "オフ・終了",
                     count = ended.size,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -168,7 +200,7 @@ fun AlarmListContent(
                     modifier = Modifier
                         .animateItem()
                         .padding(vertical = 8.dp)
-                        .alpha(0.5f), // 鳴り終わったものは薄く表示して、予定と区別する
+                        .alpha(0.5f), // 鳴らないものは薄く表示して、予定と区別する
                     onClick = onClick,
                     onLongClick = onLongClick
                 )
