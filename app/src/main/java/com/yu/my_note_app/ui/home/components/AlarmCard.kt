@@ -85,8 +85,15 @@ fun AlarmCard(
             value = System.currentTimeMillis()
         }
     }
-    // 終わったアラームは「終了」、それ以外は「あと ○ 分」など
-    val remainingText = if (alarm.enable) formatRemaining(alarm.triggerAt, now) ?: "終了" else "終了"
+    // 右上のチップ
+    // - オン：「あと ○ 分」など（時刻が過ぎていれば「終了」）
+    // - オフにしたもの（繰り返し、または時刻がまだ先）：「オフ」
+    // - 鳴り終わったもの：「終了」
+    val remainingText = when {
+        alarm.enable -> formatRemaining(alarm.triggerAt, now) ?: "終了"
+        alarm.isTurnedOff(now) -> "オフ"
+        else -> "終了"
+    }
 
     // ElevatedCard の onClick 引数は長押しを受け取れないので、
     // combinedClickable でタップ（編集）と長押し（削除など）の両方を受け取る
@@ -329,3 +336,12 @@ private fun RepeatDaysLabel(
         }
     }
 }
+
+/**
+ * 鳴り終わったのではなく、ユーザーがオフにしたアラームかどうか。
+ * enable = false には「鳴り終わった」と「オフにした」の 2 つがあるので、次のどちらかならオフにしたものとみなす。
+ * - 繰り返すアラーム（鳴ったら次の日時に予約し直すので、鳴り終わって無効になることがない）
+ * - 鳴る時刻がまだ先（鳴る前に止めた）
+ */
+private fun Alarm.isTurnedOff(now: Long): Boolean =
+    !enable && (repeatDays != null || triggerAt > now)

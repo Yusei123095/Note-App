@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yu.my_note_app.data.alarm.Alarm
+import com.yu.my_note_app.data.alarm.turnOnTriggerAt
 import com.yu.my_note_app.util.formatAlarmDate
 import com.yu.my_note_app.util.formatAlarmTime
 import kotlinx.coroutines.launch
@@ -40,8 +41,9 @@ import kotlinx.coroutines.launch
  * オン・オフの切り替えと削除をまとめて選べるようにする。
  *
  * - オンのアラーム → 「オフにする」
- * - オフで、鳴る時刻がまだ先のアラーム → 「オンにする」
- * - オフで、鳴る時刻がもう過ぎたアラーム → 「時刻を設定してオンにする」（そのままオンにすると、すぐ鳴ってしまうため）
+ * - オフで、オンにできるアラーム → 「オンにする」と、実際に鳴る日時
+ *   （時刻がまだ先なら、その時刻。過ぎていても繰り返すなら、次の曜日の同じ時刻）
+ * - オフで、時刻が過ぎた 1 回だけのアラーム → 「時刻を設定してオンにする」（編集画面で選び直す）
  * - いつでも → 「削除」（取り消せないので赤。確認は呼び出し側のダイアログで行う）
  *
  * 項目を選ぶと、メニューを閉じるアニメーションが終わってから、その操作を呼ぶ。
@@ -103,11 +105,17 @@ fun AlarmActionSheet(
             Spacer(Modifier.height(12.dp))
             HorizontalDivider()
 
+            // オンにしたときに鳴る時刻。保存するときも同じ関数で決めるので、表示と必ずそろう
+            val nextAt = alarm.turnOnTriggerAt(now)
             when {
                 alarm.enable ->
                     SheetItem(Icons.Outlined.AlarmOff, "オフにする") { closeThen(onTurnOff) }
-                alarm.triggerAt > now ->
-                    SheetItem(Icons.Outlined.Alarm, "オンにする") { closeThen(onTurnOn) }
+                nextAt != null ->
+                    SheetItem(
+                        icon = Icons.Outlined.Alarm,
+                        text = "オンにする",
+                        supporting = "${formatAlarmDate(nextAt)} ${formatAlarmTime(nextAt)} に鳴ります"
+                    ) { closeThen(onTurnOn) }
                 else ->
                     SheetItem(Icons.Outlined.EditCalendar, "時刻を設定してオンにする") { closeThen(onEditToTurnOn) }
             }
@@ -120,16 +128,18 @@ fun AlarmActionSheet(
     }
 }
 
-/** メニューの 1 行（アイコン ＋ 文字）。行全体がタップできる */
+/** メニューの 1 行（アイコン ＋ 文字、必要なら下に補足）。行全体がタップできる */
 @Composable
 private fun SheetItem(
     icon: ImageVector,
     text: String,
     color: Color = MaterialTheme.colorScheme.onSurface,
+    supporting: String? = null,
     onClick: () -> Unit
 ) {
     ListItem(
         headlineContent = { Text(text) },
+        supportingContent = supporting?.let { { Text(it) } },
         leadingContent = { Icon(icon, contentDescription = null) },
         colors = ListItemDefaults.colors(
             containerColor = Color.Transparent,
