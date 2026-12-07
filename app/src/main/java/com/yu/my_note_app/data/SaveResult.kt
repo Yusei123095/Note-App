@@ -11,4 +11,6 @@ sealed interface SaveResult {
     data object NotFound: SaveResult
     // DB のエラーで失敗した
     data object Failure: SaveResult
+    // 鳴る時刻が過ぎていて、そのままではオンにできない（1 回だけのアラーム）
+    data object PastTime: SaveResult
 }
