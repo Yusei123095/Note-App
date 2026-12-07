@@ -21,12 +21,12 @@ import kotlinx.coroutines.launch
 data class AlarmListUiState(
     // これから鳴るアラーム（時刻の早い順）
     val upcoming: List<Alarm> = emptyList(),
-    // 鳴り終わったアラーム（新しい順）
+    // オフにしたアラームと、鳴り終わったアラーム（新しい順）
     val ended: List<Alarm> = emptyList(),
 )
 
 /**
- * アラーム一覧画面の ViewModel。全アラームを「予定」と「終了」に分けて持つ。
+ * アラーム一覧画面の ViewModel。全アラームを「予定」と「オフ・終了」に分けて持つ。
  */
 class AlarmListViewModel(private val alarmRepo: AlarmRepository) : ViewModel() {
 
@@ -63,13 +63,13 @@ class AlarmListViewModel(private val alarmRepo: AlarmRepository) : ViewModel() {
         viewModelScope.launch { findAlarm(id)?.let { alarmRepo.deleteAlarm(it) } }
     }
 
-    // オフにする。予約もキャンセルされ、一覧の「終了」に移る
+    // オフにする。予約もキャンセルされ、一覧の「オフ・終了」に移る
     fun turnOff(id: String) {
         viewModelScope.launch { findAlarm(id)?.let { alarmRepo.turnOffAlarm(it) } }
     }
 
-    // オンにする。鳴る時刻がまだ先のときだけ予約し直され、一覧の「予定」に移る
+    // オンにする。鳴る時刻を決めて予約し直すのは Repository。一覧の「予定」に移る
     fun turnOn(id: String) {
-        viewModelScope.launch { findAlarm(id)?.let { alarmRepo.turnOnAlarm(it) } }
+        viewModelScope.launch { alarmRepo.turnOnAlarm(id) }
     }
 }

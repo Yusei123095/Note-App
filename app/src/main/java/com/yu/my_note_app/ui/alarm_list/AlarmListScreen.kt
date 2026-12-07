@@ -46,7 +46,7 @@ import com.yu.my_note_app.ui.home.components.AlarmCard
 import com.yu.my_note_app.ui.theme.MyNoteAppTheme
 
 /**
- * アラーム一覧画面。全アラームを「予定」と「終了」に分けて縦に並べる。
+ * アラーム一覧画面。全アラームを「予定」と「オフ・終了」に分けて縦に並べる。
  *
  * - カードをタップ → 編集画面へ
  * - カードを長押し → メニュー（オン・オフの切り替え、削除）
@@ -169,7 +169,7 @@ fun AlarmListContent(
                 )
             }
         }
-        // key に id を使うと、削除や「予定 → 終了」への移動がアニメーションで表示される
+        // key に id を使うと、削除や「予定 ⇄ オフ・終了」の移動がアニメーションで表示される
         items(upcoming, key = { it.id }) { alarm ->
             AlarmCard(
                 alarm = alarm,
@@ -181,11 +181,12 @@ fun AlarmListContent(
             )
         }
 
-        // ── 終了（鳴り終わったアラーム）──
+        // ── オフ・終了（オフにしたアラームと、鳴り終わったアラーム）──
+        // どちらかはカード右上のチップ（「オフ」／「終了」）で区別できる
         if (ended.isNotEmpty()) {
             item(key = "header_ended") {
                 SectionHeader(
-                    title = "終了",
+                    title = "オフ・終了",
                     count = ended.size,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -199,7 +200,7 @@ fun AlarmListContent(
                     modifier = Modifier
                         .animateItem()
                         .padding(vertical = 8.dp)
-                        .alpha(0.5f), // 鳴り終わったものは薄く表示して、予定と区別する
+                        .alpha(0.5f), // 鳴らないものは薄く表示して、予定と区別する
                     onClick = onClick,
                     onLongClick = onLongClick
                 )
