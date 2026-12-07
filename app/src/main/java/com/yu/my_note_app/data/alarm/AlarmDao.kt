@@ -39,9 +39,6 @@ interface AlarmDao {
     @Query("UPDATE alarms SET enable = false WHERE id = :id")
     suspend fun turnOff(id: String): Int
 
-    @Query("UPDATE alarms SET enable = true WHERE id = :id")
-    suspend fun turnOn(id: String): Int
-
     // 新規追加。同じ ID が既にあると例外になる
     @Insert
     suspend fun insert(alarm: Alarm)
